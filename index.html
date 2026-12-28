@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>森空岛每日签到 · 状态面板</title>
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d141c'/%3E%3Cpath d='M32 10 50 32 32 54 14 32Z' fill='none' stroke='%232fe3d0' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffbf47'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0a0e13;
+    --panel: #121922;
+    --line: rgba(148, 180, 210, 0.14);
+    --line-strong: rgba(148, 180, 210, 0.24);
+    --text: #e8eef5;
+    --muted: #8b9bae;
+    --accent: #2fe3d0;
+    --accent-2: #ffbf47;
+    --ok: #33e0a1;
+    --bad: #ff6b6b;
+    --warn: #ffbf47;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 560px at 88% -12%, rgba(47, 227, 208, 0.11), transparent 62%),
+      radial-gradient(900px 520px at -12% 18%, rgba(255, 191, 71, 0.07), transparent 58%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+  .bg-grid {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 82%);
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 82%);
+  }
+  .wrap {
+    position: relative; z-index: 1;
+    width: min(1040px, 100%);
+    margin: 0 auto;
+    padding: 34px 20px 46px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    width: 46px; height: 46px; border-radius: 12px; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, rgba(47, 227, 208, 0.18), rgba(47, 227, 208, 0.04));
+    border: 1px solid rgba(47, 227, 208, 0.36);
+    box-shadow: 0 0 24px rgba(47, 227, 208, 0.12) inset;
+  }
+  .brand-mark svg { width: 26px; height: 26px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.22em;
+    color: var(--accent); text-transform: uppercase; opacity: 0.9;
+  }
+  h1 { margin: 2px 0 0; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; }
+  .top-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px;
+    background: rgba(15, 21, 29, 0.72); backdrop-filter: blur(6px);
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+    box-shadow: 0 0 0 3px rgba(51, 224, 161, 0.16);
+  }
+  .top-meta .sep { opacity: 0.35; }
+  #clock { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* Panels */
+  .panel {
+    position: relative;
+    background: linear-gradient(180deg, rgba(23, 32, 44, 0.92), rgba(14, 20, 28, 0.94));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+  }
+  .panel::before {
+    content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+    pointer-events: none;
+  }
+
+  /* Hero */
+  .hero {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 26px; padding: 28px 30px; margin-bottom: 16px; overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -70px; top: -90px; width: 260px; height: 260px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(47, 227, 208, 0.10), transparent 66%);
+    pointer-events: none;
+  }
+  .hero-main { display: flex; align-items: center; gap: 22px; min-width: 0; }
+  .status-orb {
+    width: 84px; height: 84px; flex: none; border-radius: 50%;
+    display: grid; place-items: center; position: relative;
+    border: 1px solid var(--line-strong);
+    background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.10), rgba(10, 15, 21, 0.9) 68%);
+    transition: border-color .25s ease, box-shadow .25s ease;
+  }
+  .status-orb svg { width: 38px; height: 38px; }
+  .status-orb.loading svg { animation: spin 1.1s linear infinite; }
+  .status-orb.success { border-color: rgba(51, 224, 161, 0.55); box-shadow: 0 0 0 6px rgba(51, 224, 161, 0.08), 0 0 32px rgba(51, 224, 161, 0.18); }
+  .status-orb.success svg { color: var(--ok); }
+  .status-orb.failed { border-color: rgba(255, 107, 107, 0.55); box-shadow: 0 0 0 6px rgba(255, 107, 107, 0.08), 0 0 32px rgba(255, 107, 107, 0.16); }
+  .status-orb.failed svg { color: var(--bad); }
+  .status-orb.waiting svg, .status-orb.missed svg { color: var(--accent-2); }
+  .status-orb.waiting { border-color: rgba(47, 227, 208, 0.42); box-shadow: 0 0 0 6px rgba(47, 227, 208, 0.06); }
+  .status-orb.missed { border-color: rgba(255, 191, 71, 0.5); box-shadow: 0 0 0 6px rgba(255, 191, 71, 0.07); }
+  .status-orb.loading svg { color: var(--muted); }
+  .label {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .hero h2 { margin: 4px 0 4px; font-size: 28px; line-height: 1.25; letter-spacing: 0.01em; }
+  .hero-desc { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: #b9c8d8; padding: 3px 10px;
+    background: rgba(47, 227, 208, 0.07); border: 1px solid rgba(47, 227, 208, 0.2); border-radius: 999px;
+  }
+  .chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  .hero-actions { display: flex; flex-direction: column; gap: 10px; min-width: 190px; flex: none; z-index: 1; }
+
+  .btn-primary, .btn-ghost {
+    appearance: none; border: 0; cursor: pointer; font-family: var(--sans);
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    border-radius: 12px; font-size: 14.5px; font-weight: 700; letter-spacing: 0.02em;
+    transition: transform .15s ease, box-shadow .2s ease, opacity .2s ease, background .2s ease;
+  }
+  .btn-primary {
+    padding: 14px 22px; color: #04211f;
+    background: linear-gradient(135deg, #37eedb, #1fb9cc);
+    box-shadow: 0 10px 26px rgba(31, 200, 210, 0.28);
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(31, 200, 210, 0.34); }
+  .btn-primary:active:not(:disabled) { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.62; cursor: not-allowed; }
+  .btn-primary svg { width: 17px; height: 17px; }
+  .btn-primary.is-loading svg { animation: spin 1s linear infinite; }
+  .btn-ghost {
+    padding: 10px 20px; color: #b9c8d8; font-weight: 600; font-size: 13.5px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--line-strong); }
+  .btn-ghost svg { width: 15px; height: 15px; }
+  .action-hint { font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.45; min-height: 17px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+  .stat { padding: 17px 19px 15px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+  .stat-value { display: flex; align-items: baseline; gap: 5px; font-family: var(--mono); color: var(--text); }
+  .stat-value b { font-size: 23px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .stat-value small { font-size: 12px; color: var(--muted); font-family: var(--sans); }
+  .stat-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-sub.ok { color: var(--ok); }
+
+  /* History */
+  .history { padding: 24px 26px 14px; }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  h3 { margin: 2px 0 0; font-size: 19px; font-weight: 700; }
+  .filters { display: inline-flex; padding: 3px; gap: 2px; background: rgba(9, 14, 20, 0.72); border: 1px solid var(--line); border-radius: 10px; }
+  .filters button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    color: var(--muted); font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+    padding: 5px 13px; border-radius: 7px; transition: all .18s ease;
+  }
+  .filters button:hover { color: var(--text); }
+  .filters button.active { background: rgba(47, 227, 208, 0.14); color: var(--accent); }
+  .history-list { display: flex; flex-direction: column; }
+  .run {
+    display: flex; gap: 13px; padding: 15px 4px;
+    border-top: 1px solid rgba(148, 180, 210, 0.09);
+  }
+  .run:first-child { border-top: 0; }
+  .run-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; margin-top: 8px; }
+  .run.is-ok .run-dot { background: var(--ok); box-shadow: 0 0 0 4px rgba(51, 224, 161, 0.12); }
+  .run.is-bad .run-dot { background: var(--bad); box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.12); }
+  .run-body { flex: 1; min-width: 0; }
+  .run-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+  .run-head time { font-family: var(--mono); font-size: 12.5px; color: #c6d4e2; font-variant-numeric: tabular-nums; margin-right: 2px; }
+  .run-head .spacer { flex: 1; }
+  .run-head .dur { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .badge {
+    display: inline-flex; align-items: center; font-size: 11px; font-weight: 600;
+    padding: 1.5px 8px; border-radius: 999px; border: 1px solid transparent; line-height: 1.55;
+  }
+  .badge.ok { color: var(--ok); background: rgba(51, 224, 161, 0.10); border-color: rgba(51, 224, 161, 0.24); }
+  .badge.bad { color: var(--bad); background: rgba(255, 107, 107, 0.10); border-color: rgba(255, 107, 107, 0.24); }
+  .badge.warn { color: var(--warn); background: rgba(255, 191, 71, 0.10); border-color: rgba(255, 191, 71, 0.24); }
+  .badge.src-web { color: #9fd8ff; background: rgba(105, 190, 255, 0.09); border-color: rgba(105, 190, 255, 0.22); }
+  .badge.src-cron { color: #a9b6c6; background: rgba(160, 180, 200, 0.08); border-color: rgba(160, 180, 200, 0.18); }
+  .run-summary { margin-top: 5px; font-size: 13.5px; color: #c3d0de; word-break: break-word; }
+  .log-wrap { margin-top: 8px; }
+  .log-wrap summary {
+    cursor: pointer; user-select: none; font-size: 12px; color: var(--muted);
+    width: fit-content; padding: 2px 0; list-style: none;
+  }
+  .log-wrap summary::-webkit-details-marker { display: none; }
+  .log-wrap summary::before { content: "▸ "; color: var(--accent); }
+  .log-wrap[open] summary::before { content: "▾ "; }
+  .log-wrap summary:hover { color: var(--text); }
+  .log-wrap pre {
+    margin: 8px 0 2px; padding: 12px 14px; max-height: 260px; overflow: auto;
+    background: rgba(7, 11, 16, 0.85); border: 1px solid rgba(148, 180, 210, 0.12); border-radius: 10px;
+    font-family: var(--mono); font-size: 12px; line-height: 1.65; color: #a9c0d4;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .empty {
+    padding: 38px 16px 42px; text-align: center; color: var(--muted); font-size: 13.5px;
+    border-top: 1px solid rgba(148, 180, 210, 0.09);
+  }
+  .empty svg { width: 34px; height: 34px; opacity: 0.4; display: block; margin: 0 auto 10px; }
+  .empty b { display: block; color: #b9c8d8; font-size: 14px; margin-bottom: 3px; }
+
+  footer {
+    margin-top: 22px; text-align: center; color: #627284; font-size: 11.5px;
+    font-family: var(--mono); letter-spacing: 0.02em;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 14px);
+    z-index: 50; max-width: min(520px, calc(100vw - 32px));
+    padding: 11px 18px; border-radius: 11px; font-size: 13.5px; font-weight: 600;
+    background: #16202b; border: 1px solid var(--line-strong); color: var(--text);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .22s ease;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.success { border-color: rgba(51, 224, 161, 0.4); color: #a6f5d3; }
+  #toast.error { border-color: rgba(255, 107, 107, 0.42); color: #ffc0c0; }
+  #toast.warn { border-color: rgba(255, 191, 71, 0.42); color: #ffe0a6; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .hero { flex-direction: column; align-items: stretch; }
+    .hero-actions { flex-direction: row; flex-wrap: wrap; align-items: center; min-width: 0; }
+    .btn-primary { flex: 1; min-width: 168px; }
+    .action-hint { flex-basis: 100%; text-align: left; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 22px 14px 36px; }
+    h1 { font-size: 21px; }
+    .hero { padding: 22px 18px; }
+    .hero-main { gap: 16px; align-items: flex-start; }
+    .status-orb { width: 62px; height: 62px; }
+    .status-orb svg { width: 28px; height: 28px; }
+    .hero h2 { font-size: 23px; }
+    .history { padding: 20px 16px 10px; }
+    .stat { padding: 14px 15px 13px; }
+    .stat-value b { font-size: 20px; }
+    .top-meta { padding: 6px 12px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<main class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 28 16 16 29 4 16Z" stroke="#2fe3d0" stroke-width="2.2"/><circle cx="16" cy="16" r="3.4" fill="#ffbf47"/></svg>
+      </div>
+      <div>
+        <div class="eyebrow">Rhodes Island · Skland</div>
+        <h1>森空岛每日签到</h1>
+      </div>
+    </div>
+    <div class="top-meta" title="每 30 秒自动刷新">
+      <span class="live-dot"></span><span>服务在线</span>
+      <span class="sep">|</span>
+      <span id="clock">--:--:--</span>
+      <span>北京时间</span>
+    </div>
+  </header>
+
+  <section class="panel hero" aria-live="polite">
+    <div class="hero-main">
+      <div class="status-orb loading" id="statusOrb" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 12a9 9 0 1 1-6.2-8.56" />
+        </svg>
+      </div>
+      <div style="min-width:0">
+        <div class="label">今日签到状态</div>
+        <h2 id="statusTitle">正在读取签到状态…</h2>
+        <p class="hero-desc" id="statusDesc">正在加载今日签到数据</p>
+        <div class="chips" id="accountChips"></div>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-primary" id="signBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/>
+        </svg>
+        <span class="btn-text">立即签到</span>
+      </button>
+      <button class="btn-ghost" id="refreshBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18 2v4h-4M6 22v-4h4"/>
+        </svg>
+        <span>刷新数据</span>
+      </button>
+      <div class="action-hint" id="actionHint">手动触发会立即执行一次签到</div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="panel stat">
+      <span class="stat-label">连续签到</span>
+      <div class="stat-value"><b id="statStreak">–</b><small>天</small></div>
+      <span class="stat-sub" id="statStreakSub">连续成功签到天数</span>
+    </div>
+    <div class="panel stat">
+      <span class="stat-label">最近成功签到</span>
+      <div class="stat-value"><b id="statLast">–</b></div>
+      <span class="stat-sub" id="statLastSub">暂无记录</span>
+    </div>
+    <div class="panel stat">
+      <span class="stat-label">近期成功率</span>
+      <div class="stat-value"><b id="statRate">–</b><small>%</small></div>
+      <span class="stat-sub" id="statRateSub">暂无记录</span>
+    </div>
+    <div class="panel stat">
+      <span class="stat-label">下次自动签到</span>
+      <div class="stat-value"><b id="statNext">–</b></div>
+      <span class="stat-sub" id="statNextSub">每天 09:00（北京时间）</span>
+    </div>
+  </section>
+
+  <section class="panel history">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">History</div>
+        <h3>签到记录</h3>
+      </div>
+      <div class="filters" id="filters" role="tablist" aria-label="筛选签到记录">
+        <button type="button" data-filter="all" class="active">全部</button>
+        <button type="button" data-filter="success">成功</button>
+        <button type="button" data-filter="failed">失败</button>
+      </div>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        正在加载记录…
+      </div>
+    </div>
+  </section>
+
+  <footer>自动签到：每天 09:00（北京时间）· EdgeOne Makers 云函数 + Blob 存储 · 保留最近 120 条记录</footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var state = { data: null, error: null, filter: 'all', signing: false, loading: false };
+  var els = {
+    clock: document.getElementById('clock'),
+    orb: document.getElementById('statusOrb'),
+    title: document.getElementById('statusTitle'),
+    desc: document.getElementById('statusDesc'),
+    chips: document.getElementById('accountChips'),
+    signBtn: document.getElementById('signBtn'),
+    refreshBtn: document.getElementById('refreshBtn'),
+    hint: document.getElementById('actionHint'),
+    list: document.getElementById('historyList'),
+    filters: document.getElementById('filters'),
+    toast: document.getElementById('toast'),
+    statStreak: document.getElementById('statStreak'),
+    statStreakSub: document.getElementById('statStreakSub'),
+    statLast: document.getElementById('statLast'),
+    statLastSub: document.getElementById('statLastSub'),
+    statRate: document.getElementById('statRate'),
+    statRateSub: document.getElementById('statRateSub'),
+    statNext: document.getElementById('statNext'),
+    statNextSub: document.getElementById('statNextSub')
+  };
+
+  var ICONS = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 19.5h18.4L12 3Z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>',
+    spinner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>'
+  };
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function parts(iso) {
+    var d = iso instanceof Date ? iso : new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    var f = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+    var out = {};
+    f.formatToParts(d).forEach(function (p) { if (p.type !== 'literal') out[p.type] = p.value; });
+    if (out.hour === '24') out.hour = '00';
+    return out;
+  }
+  function dateStr(p) { return p.year + '-' + p.month + '-' + p.day; }
+  function fmtFull(iso) {
+    var p = parts(iso);
+    return p ? p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute + ':' + p.second : '—';
+  }
+  function fmtShort(iso) {
+    var p = parts(iso);
+    return p ? p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute : '—';
+  }
+  function relDay(date) {
+    if (!state.data || !state.data.today) return date;
+    if (date === state.data.today) return '今天';
+    var t = new Date(state.data.today + 'T00:00:00+08:00').getTime() - 86400000;
+    var p = parts(new Date(t));
+    if (p && dateStr(p) === date) return '昨天';
+    return date.slice(5).replace('-', '月') + '日';
+  }
+
+  function tickClock() {
+    var p = parts(new Date());
+    if (p) els.clock.textContent = p.hour + ':' + p.minute + ':' + p.second;
+  }
+
+  var toastTimer = null;
+  function toast(message, kind) {
+    els.toast.textContent = message;
+    els.toast.className = 'show ' + (kind || '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.className = ''; }, 3600);
+  }
+
+  function setOrb(kind, icon) {
+    els.orb.className = 'status-orb ' + kind;
+    els.orb.innerHTML = icon;
+  }
+
+  function renderStatus() {
+    var d = state.data;
+    if (!d) {
+      setOrb('loading', ICONS.spinner);
+      els.title.textContent = state.error ? '无法读取签到状态' : '正在读取签到状态…';
+      els.desc.textContent = state.error ? state.error : '正在加载今日签到数据';
+      els.chips.innerHTML = '';
+      return;
+    }
+    var s = d.summary || {};
+    var run = s.today_run;
+
+    if (s.today_status === 'success') {
+      setOrb('success', ICONS.check);
+      els.title.textContent = '今日已签到';
+      els.desc.textContent = run ? '最近完成于 ' + fmtFull(run.time) + '（北京时间）' : '今日签到已完成';
+    } else if (s.today_status === 'failed') {
+      setOrb('failed', ICONS.cross);
+      els.title.textContent = '今日签到失败';
+      els.desc.textContent = run ? '最近失败于 ' + fmtFull(run.time) + '，可展开日志排查后重新签到' : '今日签到未成功，请重新触发';
+    } else if (s.today_status === 'waiting') {
+      setOrb('waiting', ICONS.clock);
+      els.title.textContent = '等待今日自动签到';
+      els.desc.textContent = '将在今天 09:00 自动执行，也可以现在手动签到';
+    } else {
+      setOrb('missed', ICONS.alert);
+      els.title.textContent = '今日尚未签到';
+      els.desc.textContent = '已过 09:00 定时时间但暂无今日记录，建议立即手动签到';
+    }
+
+    var accounts = s.accounts || [];
+    els.chips.innerHTML = accounts.map(function (a) {
+      var text = a.game + ' · ' + a.name + (a.channel ? '（' + a.channel + '）' : '');
+      return '<span class="chip"><i style="background:' + (a.signed ? 'var(--ok)' : 'var(--warn)') + '"></i>' + esc(text) + '</span>';
+    }).join('');
+
+    // Stats
+    els.statStreak.textContent = s.streak || 0;
+    els.statStreakSub.textContent = s.streak > 0 ? '连续成功签到天数' : '暂无连续记录';
+
+    var last = s.last_success;
+    if (last) {
+      var lp = parts(last.time) || {};
+      els.statLast.textContent = fmtShort(last.time);
+      els.statLastSub.textContent = (lp.day ? relDay(dateStr(lp)) : '') + ' ' + fmtFull(last.time).slice(11);
+    } else {
+      els.statLast.textContent = '—';
+      els.statLastSub.textContent = '暂无成功记录';
+    }
+
+    var total = s.recent_total || 0;
+    if (total > 0) {
+      var rate = Math.round((s.recent_success / total) * 100);
+      els.statRate.textContent = rate;
+      els.statRateSub.textContent = '成功 ' + s.recent_success + ' / ' + total + ' 次（近 30 条）';
+      els.statRateSub.className = 'stat-sub' + (rate === 100 ? ' ok' : '');
+    } else {
+      els.statRate.textContent = '—';
+      els.statRateSub.textContent = '暂无记录';
+      els.statRateSub.className = 'stat-sub';
+    }
+
+    var next = d.schedule && d.schedule.next_run ? parts(d.schedule.next_run) : null;
+    if (next) {
+      els.statNext.textContent = next.hour + ':' + next.minute;
+      els.statNextSub.textContent = relDay(dateStr(next)) + '（' + Number(next.month) + '月' + Number(next.day) + '日）· 自动执行';
+    } else {
+      els.statNext.textContent = '09:00';
+      els.statNextSub.textContent = '每天 09:00（北京时间）';
+    }
+  }
+
+  function renderHistory() {
+    if (!state.data) {
+      els.list.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
+        (state.error ? '<b>加载失败</b>' + esc(state.error) : '正在加载记录…') + '</div>';
+      return;
+    }
+    var records = state.data.records || [];
+    var filtered = records.filter(function (r) {
+      if (state.filter === 'success') return r.success;
+      if (state.filter === 'failed') return !r.success;
+      return true;
+    });
+    if (!filtered.length) {
+      var msg = records.length ? '当前筛选条件下没有记录' : '还没有签到记录';
+      var sub = records.length ? '换个筛选条件看看' : '点击右上角「立即签到」手动触发一次，或等待每天 09:00 的自动任务';
+      els.list.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h14v16l-7-4-7 4V4Z"/></svg><b>' + msg + '</b>' + sub + '</div>';
+      return;
+    }
+    els.list.innerHTML = filtered.map(function (r) {
+      var p = parts(r.time);
+      var time = p ? p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute + ':' + p.second : '—';
+      var src = r.source === 'web'
+        ? '<span class="badge src-web">网页手动</span>'
+        : '<span class="badge src-cron">定时任务</span>';
+      var status = r.success ? '<span class="badge ok">成功</span>' : '<span class="badge bad">失败</span>';
+      var pushBadge = (r.push_success === false && state.data.summary && state.data.summary.push_configured)
+        ? '<span class="badge warn">推送失败</span>' : '';
+      var dur = (r.duration_ms != null) ? '<span class="dur">' + (r.duration_ms / 1000).toFixed(1) + 's</span>' : '';
+      var logs = (r.logs && r.logs.length)
+        ? '<details class="log-wrap"><summary>查看日志（' + r.logs.length + ' 行）</summary><pre>' + esc(r.logs.join('\n')) + '</pre></details>'
+        : '';
+      return '<article class="run ' + (r.success ? 'is-ok' : 'is-bad') + '">' +
+        '<div class="run-dot" aria-hidden="true"></div>' +
+        '<div class="run-body">' +
+          '<div class="run-head"><time>' + esc(time) + '</time>' + status + src + pushBadge + '<span class="spacer"></span>' + dur + '</div>' +
+          '<div class="run-summary">' + esc(r.summary || (r.success ? '签到完成' : '签到失败')) + '</div>' +
+          logs +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function render() {
+    renderStatus();
+    renderHistory();
+    updateAction();
+  }
+
+  function updateAction() {
+    els.signBtn.disabled = state.signing;
+    els.signBtn.classList.toggle('is-loading', state.signing);
+    els.signBtn.querySelector('.btn-text').textContent = state.signing ? '签到中…' : '立即签到';
+    if (!state.signing) els.hint.textContent = '手动触发会立即执行一次签到';
+  }
+
+  function loadStatus(silent) {
+    if (state.loading) return Promise.resolve();
+    state.loading = true;
+    return fetch('/api/status', { cache: 'no-store' })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok || !data.ok) throw new Error(data.message || data.error || ('HTTP ' + res.status));
+          return data;
+        });
+      })
+      .then(function (data) {
+        state.data = data;
+        state.error = null;
+        render();
+      })
+      .catch(function (err) {
+        state.error = '无法读取签到状态：' + (err && err.message ? err.message : '网络异常');
+        if (!state.data) render();
+        if (!silent) toast(state.error, 'error');
+      })
+      .finally(function () { state.loading = false; });
+  }
+
+  function postSign(key) {
+    var headers = {};
+    if (key) headers['x-trigger-key'] = key;
+    return fetch('/api/cron/sign?source=web', { method: 'POST', headers: headers, cache: 'no-store' })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { res: res, data: data };
+        });
+      });
+  }
+
+  function triggerSign() {
+    if (state.signing) return;
+    state.signing = true;
+    updateAction();
+    var started = Date.now();
+    els.hint.textContent = '正在执行签到，请稍候…';
+    var hintTimer = setInterval(function () {
+      els.hint.textContent = '正在执行签到，已等待 ' + Math.round((Date.now() - started) / 1000) + 's…';
+    }, 1000);
+
+    var key = '';
+    try { key = localStorage.getItem('skyland-trigger-key') || ''; } catch (e) { key = ''; }
+
+    function finish() {
+      clearInterval(hintTimer);
+      state.signing = false;
+      updateAction();
+    }
+
+    postSign(key)
+      .then(function (out) {
+        var res = out.res, data = out.data;
+        if (res.status === 401 && !key) {
+          var input = window.prompt('该站点已启用触发密钥（TRIGGER_KEY），请输入触发密钥：');
+          if (input && input.trim()) {
+            key = input.trim();
+            try { localStorage.setItem('skyland-trigger-key', key); } catch (e) {}
+            return postSign(key);
+          }
+          return null;
+        }
+        return out;
+      })
+      .then(function (out) {
+        if (!out) {
+          toast('已取消签到', 'warn');
+          return;
+        }
+        var res = out.res, data = out.data;
+        if (res.status === 429) {
+          toast(data.message || '操作太频繁，请稍后再试', 'warn');
+          return;
+        }
+        if (res.status === 401) {
+          toast('触发密钥不正确，请刷新页面或清除本地保存的密钥', 'error');
+          return;
+        }
+        var logText = Array.isArray(data.logs) && data.logs.length ? data.logs.join('；') : '';
+        if (res.ok && data.success) {
+          toast('签到完成：' + (logText || '成功'), 'success');
+        } else if (!data.success) {
+          toast('签到失败：' + (logText || data.message || ('HTTP ' + res.status)), 'error');
+        } else {
+          toast('签到返回异常（HTTP ' + res.status + '）', 'error');
+        }
+      })
+      .catch(function (err) {
+        toast('触发失败：' + (err && err.message ? err.message : '网络异常'), 'error');
+      })
+      .finally(function () {
+        finish();
+        loadStatus(true);
+      });
+  }
+
+  // Events
+  els.signBtn.addEventListener('click', triggerSign);
+  els.refreshBtn.addEventListener('click', function () {
+    loadStatus(false).then(function () { toast('数据已刷新', 'success'); });
+  });
+  els.filters.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-filter]');
+    if (!btn) return;
+    state.filter = btn.getAttribute('data-filter');
+    Array.prototype.forEach.call(els.filters.querySelectorAll('button'), function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    renderHistory();
+  });
+
+  // Init
+  tickClock();
+  setInterval(tickClock, 1000);
+  setInterval(function () {
+    if (!state.signing && document.visibilityState === 'visible') loadStatus(true);
+  }, 30000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && !state.signing) loadStatus(true);
+  });
+  render();
+  loadStatus(false);
+})();
+</script>
+</body>
+</html>

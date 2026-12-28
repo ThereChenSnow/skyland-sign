@@ -1,0 +1,11 @@
+{
+  "name": "skyland-sign-edgeone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "森空岛（明日方舟 / 终末地）多账号每日自动签到，运行在 EdgeOne Makers 云函数上的 Node.js 版",
+  "license": "MIT",
+  "dependencies": {
+    "@edgeone/pages-blob": "^0.0.21"
+  }
+}

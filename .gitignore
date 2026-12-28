@@ -1,15 +1,16 @@
-build
-dist
-skyland.spec
-logs
-.idea
-TOKEN.txt
-*.pyc
-__pycache__/
-.venv/
+# dependencies
+node_modules/
+
+# EdgeOne local state / tokens
+.edgeone/
+
+# local environment files
 .env
 .env.*
-src/push/config.ini
-INPUT_HYPERGRYPH_TOKEN.txt
-**/INPUT_HYPERGRYPH_TOKEN.txt
-*.spec
+!.env.example
+*.local
+
+# logs / OS files
+*.log
+.DS_Store
+Thumbs.db
