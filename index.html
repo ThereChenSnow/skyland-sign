@@ -82,6 +82,8 @@
   }
   .top-meta .sep { opacity: 0.35; }
   #clock { color: var(--text); font-variant-numeric: tabular-nums; }
+  .logout-link { color: var(--muted); text-decoration: none; transition: color .15s ease; }
+  .logout-link:hover { color: var(--accent); }
 
   /* Panels */
   .panel {
@@ -293,6 +295,8 @@
       <span class="sep">|</span>
       <span id="clock">--:--:--</span>
       <span>北京时间</span>
+      <span class="sep">|</span>
+      <a class="logout-link" href="/api/logout" title="退出登录">退出</a>
     </div>
   </header>
 

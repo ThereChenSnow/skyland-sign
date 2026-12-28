@@ -28,9 +28,10 @@ export async function onRequestPost(context) {
   }
   const source = url && url.searchParams.get('source') === 'web' ? 'web' : 'cron';
 
-  // 可选保护：若配置了 TRIGGER_KEY，则调用时必须提供相同的 key
+    // 可选保护：若配置了 TRIGGER_KEY，网页手动触发时还需提供相同的 key。
+  // 定时任务（不带 source=web）不校验 TRIGGER_KEY，避免定时调用无法携带密钥而失败。
   const triggerKey = String(env.TRIGGER_KEY || '').trim();
-  if (triggerKey) {
+  if (triggerKey && source === 'web') {
     const provided = (request && request.headers.get('x-trigger-key'))
       || (url && url.searchParams.get('key'))
       || '';

@@ -1,7 +1,7 @@
 # skyland-sign · 森空岛多账号自动签到（EdgeOne Makers 版）
 
 <p align="center">
-  <a href="https://edgeone.ai/makers/new?repository-url=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign&amp;project-name=skyland-sign&amp;env=TOKEN&amp;env-description=%E6%A3%AE%E7%A9%BA%E5%B2%9B%20Token%EF%BC%88%E5%BF%85%E5%A1%AB%EF%BC%89%EF%BC%8C%E5%A4%9A%E4%B8%AA%E8%B4%A6%E5%8F%B7%E7%94%A8%E8%8B%B1%E6%96%87%E9%80%97%E5%8F%B7%E5%88%86%E9%9A%94%EF%BC%8C%E4%BE%8B%E5%A6%82%20token1%2Ctoken2&amp;env-link=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign%23%E8%8E%B7%E5%8F%96-token">
+  <a href="https://edgeone.ai/makers/new?repository-url=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign&amp;project-name=skyland-sign&amp;env=TOKEN%2CACCESS_PASSWORD&amp;env-description=%E6%A3%AE%E7%A9%BA%E5%B2%9B%20Token%EF%BC%88TOKEN%EF%BC%8C%E5%BF%85%E5%A1%AB%EF%BC%9B%E5%A4%9A%E8%B4%A6%E5%8F%B7%E7%94%A8%E8%8B%B1%E6%96%87%E9%80%97%E5%8F%B7%E5%88%86%E9%9A%94%EF%BC%8C%E4%BE%8B%E5%A6%82%20token1%2Ctoken2%EF%BC%89%E4%B8%8E%E7%BD%91%E7%AB%99%E8%AE%BF%E9%97%AE%E5%AF%86%E7%A0%81%EF%BC%88ACCESS_PASSWORD%EF%BC%8C%E5%BF%85%E5%A1%AB%EF%BC%8C%E8%87%AA%E5%B7%B1%E8%AE%BE%E7%BD%AE%EF%BC%89&amp;env-link=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign%23%E8%8E%B7%E5%8F%96-token">
     <img src="https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg" alt="使用 EdgeOne Makers 部署" />
   </a>
 </p>
@@ -10,7 +10,8 @@
 不需要服务器、不需要自己配定时任务、也不依赖 GitHub Actions 定时跑脚本。
 
 - ✅ **多账号签到**：一个 `TOKEN` 环境变量填多个 Token，逐账号签到，单个账号失败不影响其他账号
-- ✅ **每天 09:00 自动签到**（北京时间），也可以打开网页随时手动签到
+- ✅ **网站访问密码**：`ACCESS_PASSWORD` 保护状态面板、签到记录和手动签到接口，未登录只看到密码验证页
+- ✅ **每天 09:00 自动签到**（北京时间），登录后可以打开网页随时手动签到
 - ✅ **自带状态面板**：今日状态、签到角色、连续天数、成功率、历史记录与完整日志
 - ✅ **可选消息推送**：Server酱 Max、PushPlus、Qmsg
 - ✅ **无需数据库**：签到记录自动存入 EdgeOne Blob，保留最近 120 条
@@ -24,22 +25,24 @@
 ## 🚀 一键部署（小白版，约 2 分钟）
 
 <p align="center">
-  <a href="https://edgeone.ai/makers/new?repository-url=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign&amp;project-name=skyland-sign&amp;env=TOKEN&amp;env-description=%E6%A3%AE%E7%A9%BA%E5%B2%9B%20Token%EF%BC%88%E5%BF%85%E5%A1%AB%EF%BC%89%EF%BC%8C%E5%A4%9A%E4%B8%AA%E8%B4%A6%E5%8F%B7%E7%94%A8%E8%8B%B1%E6%96%87%E9%80%97%E5%8F%B7%E5%88%86%E9%9A%94%EF%BC%8C%E4%BE%8B%E5%A6%82%20token1%2Ctoken2&amp;env-link=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign%23%E8%8E%B7%E5%8F%96-token">
+  <a href="https://edgeone.ai/makers/new?repository-url=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign&amp;project-name=skyland-sign&amp;env=TOKEN%2CACCESS_PASSWORD&amp;env-description=%E6%A3%AE%E7%A9%BA%E5%B2%9B%20Token%EF%BC%88TOKEN%EF%BC%8C%E5%BF%85%E5%A1%AB%EF%BC%9B%E5%A4%9A%E8%B4%A6%E5%8F%B7%E7%94%A8%E8%8B%B1%E6%96%87%E9%80%97%E5%8F%B7%E5%88%86%E9%9A%94%EF%BC%8C%E4%BE%8B%E5%A6%82%20token1%2Ctoken2%EF%BC%89%E4%B8%8E%E7%BD%91%E7%AB%99%E8%AE%BF%E9%97%AE%E5%AF%86%E7%A0%81%EF%BC%88ACCESS_PASSWORD%EF%BC%8C%E5%BF%85%E5%A1%AB%EF%BC%8C%E8%87%AA%E5%B7%B1%E8%AE%BE%E7%BD%AE%EF%BC%89&amp;env-link=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign%23%E8%8E%B7%E5%8F%96-token">
     <img src="https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg" alt="使用 EdgeOne Makers 部署" />
   </a>
 </p>
 
 <p align="center">
-  <sub>打不开国际站？使用 <a href="https://console.cloud.tencent.com/edgeone/makers/new?repository-url=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign&amp;project-name=skyland-sign&amp;env=TOKEN&amp;env-description=%E6%A3%AE%E7%A9%BA%E5%B2%9B%20Token%EF%BC%88%E5%BF%85%E5%A1%AB%EF%BC%89%EF%BC%8C%E5%A4%9A%E4%B8%AA%E8%B4%A6%E5%8F%B7%E7%94%A8%E8%8B%B1%E6%96%87%E9%80%97%E5%8F%B7%E5%88%86%E9%9A%94%EF%BC%8C%E4%BE%8B%E5%A6%82%20token1%2Ctoken2&amp;env-link=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign%23%E8%8E%B7%E5%8F%96-token">中国站一键部署</a></sub>
+  <sub>打不开国际站？使用 <a href="https://console.cloud.tencent.com/edgeone/makers/new?repository-url=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign&amp;project-name=skyland-sign&amp;env=TOKEN%2CACCESS_PASSWORD&amp;env-description=%E6%A3%AE%E7%A9%BA%E5%B2%9B%20Token%EF%BC%88TOKEN%EF%BC%8C%E5%BF%85%E5%A1%AB%EF%BC%9B%E5%A4%9A%E8%B4%A6%E5%8F%B7%E7%94%A8%E8%8B%B1%E6%96%87%E9%80%97%E5%8F%B7%E5%88%86%E9%9A%94%EF%BC%8C%E4%BE%8B%E5%A6%82%20token1%2Ctoken2%EF%BC%89%E4%B8%8E%E7%BD%91%E7%AB%99%E8%AE%BF%E9%97%AE%E5%AF%86%E7%A0%81%EF%BC%88ACCESS_PASSWORD%EF%BC%8C%E5%BF%85%E5%A1%AB%EF%BC%8C%E8%87%AA%E5%B7%B1%E8%AE%BE%E7%BD%AE%EF%BC%89&amp;env-link=https%3A%2F%2Fgithub.com%2FThereChenSnow%2Fskyland-sign%23%E8%8E%B7%E5%8F%96-token">中国站一键部署</a></sub>
 </p>
 
 点击上方 **Deploy** 按钮后，按下面 5 步操作即可：
 
 1. **登录 / 注册腾讯云**：按提示登录 EdgeOne Makers 控制台（免费）。
 2. **选择仓库**：授权 GitHub 后，页面会自动预填 `ThereChenSnow/skyland-sign`，一般不用改。
-3. **填写环境变量 `TOKEN`**：粘贴你的森空岛 Token；**多个账号用英文逗号分隔**，例如 `token1,token2`（获取方法见下方 [获取 Token](#获取-token)）。
+3. **填写两个必填环境变量**：
+   - `TOKEN`：粘贴你的森空岛 Token；**多个账号用英文逗号分隔**，例如 `token1,token2`（获取方法见下方 [获取 Token](#获取-token)）。
+   - `ACCESS_PASSWORD`：**自己设置一个网站访问密码**（建议 12 位以上，字母数字混合），打开面板时需要输入。
 4. **加速区域建议选「overseas（海外）」**：无需备案，国内通常可直接访问；已有备案域名可选国内区域。
-5. **点击「立即创建 / 开始部署」**：等待约 1～3 分钟部署完成，打开分配的默认域名，点「立即签到」测试，显示「今日已签到」就成功了。
+5. **点击「立即创建 / 开始部署」**：等待约 1～3 分钟部署完成，打开分配的默认域名，输入 `ACCESS_PASSWORD` 登录后点「立即签到」测试，显示「今日已签到」就成功了。
 
 之后每天北京时间 **09:00** 会自动签到，日常只需要打开面板查看结果即可。
 
@@ -83,13 +86,16 @@
 
 ### 状态面板
 
-部署成功后访问默认域名或你的自定义域名即可看到：
+部署成功后访问默认域名或你的自定义域名，先输入 `ACCESS_PASSWORD` 登录，然后可以看到：
 
 - **今日状态**：已签到 / 等待签到 / 今日未签到 / 失败
 - **签到角色**：自动解析日志中的游戏、角色名、区服
 - **统计**：连续签到天数、最近成功时间、近 30 次成功率、下次自动签到时间
 - **立即签到**：手动触发一次签到（15 秒内只允许触发一次）
 - **签到记录**：按成功/失败筛选，展开查看完整日志，最多保留最近 120 条
+- **退出登录**：点击右上角「退出」清除登录状态
+
+登录成功后浏览器会保存一个 HttpOnly Cookie，有效期 7 天；未登录访问网站只会看到密码验证页，`/api/status` 和手动签到接口也会返回 401。定时任务内部调用不受影响。
 
 状态面板的数据保存在 **EdgeOne Blob**（`skyland-sign` 命名空间）中，不需要自己申请数据库。免费版 Blob 额度为 1 GB 存储，个人使用完全够用。
 
@@ -102,6 +108,7 @@
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
 | `TOKEN` | **是** | 森空岛 Token。多个账号用英文逗号分隔，例如 `token1,token2`；也支持换行分隔或 JSON 数组 |
+| `ACCESS_PASSWORD` | **是** | 网站访问密码。打开状态面板、查看记录、网页手动签到都需要输入；请设置在 EdgeOne 环境变量中，不要写进仓库 |
 | `TZ` | 否 | 时区，默认 `Asia/Shanghai` |
 | `SERVERCHAN_SENDKEY` | 否 | Server酱 Max SendKey，形如 `scx-<uid>-<token>` |
 | `PUSHPLUS_TOKEN` | 否 | PushPlus Token |
@@ -110,7 +117,7 @@
 | `QQ` / `BOT` | 否 | Qmsg 推送的 QQ 号 / 机器人（可选） |
 | `EXIT_WHEN_FAIL` | 否 | 默认 `on`：任何账号签到失败时接口返回 500，方便监控 |
 | `EXIT_WHEN_PUSH_FAIL` | 否 | 默认 `off`：设为 `on` 后推送失败也返回 500 |
-| `TRIGGER_KEY` | 否 | 手动触发密钥（可选）。设置后手动调用 `POST /api/cron/sign` 需携带 `x-trigger-key` 或 `?key=`；定时任务不受影响 |
+| `TRIGGER_KEY` | 否 | 网页手动签到的额外触发密钥（可选）。设置后网页点「立即签到」还需输入该密钥；日常使用 `ACCESS_PASSWORD` 即可，定时任务不受影响 |
 
 > ⚠️ **修改环境变量后，需要重新部署一次才会生效**（在项目「构建部署」里点「重新部署」，或向 Git 仓库推送一次提交）。
 > EdgeOne Makers 的项目环境变量没有独立的 Secret 类型，但只保存在你的项目配置中，不会出现在公开仓库里；请勿把 Token 写进代码或提交到 GitHub。
@@ -156,6 +163,7 @@ npx edgeone makers deploy . -n skyland-sign -a overseas
 
 ```env
 TOKEN=token1,token2
+ACCESS_PASSWORD=your-password
 TZ=Asia/Shanghai
 ```
 
@@ -165,9 +173,11 @@ TZ=Asia/Shanghai
 
 | 路径 | 方法 | 说明 |
 | --- | --- | --- |
-| `/` | GET | 签到状态面板（`index.html`） |
-| `/api/status` | GET | 返回今日状态、统计、角色列表与最近 40 条记录 |
-| `/api/cron/sign` | POST | 执行一次签到并写入记录；网页按钮调用 `?source=web`，定时任务调用不带参数 |
+| `/` | GET | 签到状态面板（需先输入访问密码登录） |
+| `/api/auth` | POST | 校验访问密码并写入登录 Cookie（7 天有效） |
+| `/api/logout` | GET | 清除登录 Cookie 并返回登录页 |
+| `/api/status` | GET | 返回今日状态、统计、角色列表与最近 40 条记录（需登录） |
+| `/api/cron/sign` | POST | 执行一次签到并写入记录；网页按钮调用 `?source=web`（需登录），定时任务调用不带参数（免登录） |
 
 `POST /api/cron/sign` 返回示例：
 
@@ -192,11 +202,12 @@ TZ=Asia/Shanghai
 
 ## 🔐 安全与隐私
 
-- 仓库中**不包含任何 Token、密钥、`.env` 文件或本地配置**。
+- 仓库中**不包含任何 Token、密码、密钥、`.env` 文件或本地配置**。
 - Token、Server酱 SendKey、PushPlus / Qmsg Token 在日志、异常和推送正文中自动脱敏为 `*****`。
 - `.gitignore` 已排除 `node_modules/`、`.env`、`.edgeone/` 等本地文件。
 - 请只在 EdgeOne 项目的环境变量中填写敏感信息；不要写进 `README`、`edgeone.json` 或代码。
-- 状态面板是公开页面（知道域名即可访问），会显示角色名和签到日志；如介意，请不要公开分享域名，或自行在 EdgeOne 访问控制中添加限制。
+- 状态面板由 `ACCESS_PASSWORD` 保护：未登录只能看到密码验证页，接口返回 401；登录 Cookie 为 HttpOnly、SameSite=Lax，有效期 7 天。
+- 修改 `ACCESS_PASSWORD` 并重新部署后，之前所有登录 Cookie 会自动失效；怀疑密码泄露时可立即更换。
 - 如果怀疑 Token 泄露，请重新登录森空岛获取新 Token 并更新环境变量。
 
 ---
@@ -211,6 +222,12 @@ TZ=Asia/Shanghai
 
 **Q：修改了 `TOKEN` 为什么不生效？**
 EdgeOne Makers 修改环境变量后需要重新部署一次。到项目「构建部署」点击「重新部署」，或向 Git 仓库推送一次提交触发自动部署。
+
+**Q：网站访问密码是什么？忘记了怎么办？**
+网站访问密码就是环境变量 `ACCESS_PASSWORD`。忘记了就到 EdgeOne 项目 → 环境变量，把 `ACCESS_PASSWORD` 改成新密码并重新部署；旧登录状态会自动失效，用新密码登录即可。
+
+**Q：为什么定时任务不需要访问密码？**
+定时任务由 EdgeOne 内部每天 09:00 调用 `/api/cron/sign`（不带 `source=web`），中间件会直接放行；只有访问网站、查看状态和网页手动签到需要 `ACCESS_PASSWORD` 登录。
 
 **Q：会不会封号 / 和 GitHub Actions 版有什么区别？**
 本项目运行在 EdgeOne 自己的云函数上，不再依赖 GitHub Actions 定时任务；签到请求频率为每天一次（另加你手动点击的次数），与正常签到行为一致。请勿使用来路不明的 Token 或高频刷接口。
@@ -231,10 +248,12 @@ EdgeOne Makers 免费版即可运行本项目：Cloud Functions 每月 100 万�
 ```text
 skyland-sign/
 ├── index.html                        # 签到状态面板（无外部依赖）
+├── middleware.js                     # 站点访问密码保护、登录态校验
 ├── edgeone.json                      # EdgeOne 配置：定时任务、函数时长
 ├── package.json                      # 依赖：@edgeone/pages-blob
 ├── cloud-functions/
 │   ├── api/
+│   │   ├── auth.js                   # POST /api/auth：校验访问密码并写入 Cookie
 │   │   ├── cron/sign.js              # POST /api/cron/sign：签到 + 写入记录
 │   │   └── status.js                 # GET /api/status：状态与历史记录
 │   └── _lib/
