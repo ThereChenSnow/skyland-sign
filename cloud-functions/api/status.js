@@ -1,6 +1,6 @@
 import { beijingDate, loadRuns, parseAccounts } from '../_lib/store.js';
 
-const SCHEDULE_CRON = '0 9 * * *';
+const SCHEDULE_CRON = '5 0 * * *';
 const SCHEDULE_TIMEZONE = 'Asia/Shanghai';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -34,7 +34,7 @@ function publicRecord(record) {
 
 function buildSummary(records, now, env) {
   const today = beijingDate(now);
-  const scheduledToday = new Date(`${today}T09:00:00+08:00`);
+  const scheduledToday = new Date(`${today}T00:05:00+08:00`);
   const nextRun = now.getTime() < scheduledToday.getTime()
     ? scheduledToday
     : new Date(scheduledToday.getTime() + DAY_MS);

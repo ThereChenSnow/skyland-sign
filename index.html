@@ -350,7 +350,7 @@
     <div class="panel stat">
       <span class="stat-label">下次自动签到</span>
       <div class="stat-value"><b id="statNext">–</b></div>
-      <span class="stat-sub" id="statNextSub">每天 09:00（北京时间）</span>
+      <span class="stat-sub" id="statNextSub">每天 00:05（北京时间）</span>
     </div>
   </section>
 
@@ -374,7 +374,7 @@
     </div>
   </section>
 
-  <footer>自动签到：每天 09:00（北京时间）· EdgeOne Makers 云函数 + Blob 存储 · 保留最近 120 条记录</footer>
+  <footer>自动签到：每天 00:05（北京时间）· EdgeOne Makers 云函数 + Blob 存储 · 保留最近 120 条记录</footer>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -490,11 +490,11 @@
     } else if (s.today_status === 'waiting') {
       setOrb('waiting', ICONS.clock);
       els.title.textContent = '等待今日自动签到';
-      els.desc.textContent = '将在今天 09:00 自动执行，也可以现在手动签到';
+      els.desc.textContent = '将在今天 00:05 自动执行，也可以现在手动签到';
     } else {
       setOrb('missed', ICONS.alert);
       els.title.textContent = '今日尚未签到';
-      els.desc.textContent = '已过 09:00 定时时间但暂无今日记录，建议立即手动签到';
+      els.desc.textContent = '已过 00:05 定时时间但暂无今日记录，建议立即手动签到';
     }
 
     var accounts = s.accounts || [];
@@ -534,8 +534,8 @@
       els.statNext.textContent = next.hour + ':' + next.minute;
       els.statNextSub.textContent = relDay(dateStr(next)) + '（' + Number(next.month) + '月' + Number(next.day) + '日）· 自动执行';
     } else {
-      els.statNext.textContent = '09:00';
-      els.statNextSub.textContent = '每天 09:00（北京时间）';
+      els.statNext.textContent = '00:05';
+      els.statNextSub.textContent = '每天 00:05（北京时间）';
     }
   }
 
@@ -553,7 +553,7 @@
     });
     if (!filtered.length) {
       var msg = records.length ? '当前筛选条件下没有记录' : '还没有签到记录';
-      var sub = records.length ? '换个筛选条件看看' : '点击右上角「立即签到」手动触发一次，或等待每天 09:00 的自动任务';
+      var sub = records.length ? '换个筛选条件看看' : '点击右上角「立即签到」手动触发一次，或等待每天 00:05 的自动任务';
       els.list.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h14v16l-7-4-7 4V4Z"/></svg><b>' + msg + '</b>' + sub + '</div>';
       return;
     }
