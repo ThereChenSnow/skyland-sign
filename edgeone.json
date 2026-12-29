@@ -6,7 +6,7 @@
   "schedules": [
     {
       "name": "skyland-daily-sign",
-      "cron": "0 9 * * *",
+      "cron": "5 0 * * *",
       "timezone": "Asia/Shanghai",
       "path": "/api/cron/sign",
       "method": "POST",
